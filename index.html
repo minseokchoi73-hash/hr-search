@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- PWA Manifest & Meta Tags -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#1e3a8a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AI 면접관">
+    <link rel="apple-touch-icon" href="./icon.svg">
+
+    <title>AI 면접 질문 생성기</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Google Fonts: Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .markdown-body h1, .markdown-body h2, .markdown-body h3 {
+            color: #1e3a8a; font-weight: 700; margin-top: 1.5em; margin-bottom: 0.5em;
+        }
+        .markdown-body h2 { font-size: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.3em; }
+        .markdown-body h3 { font-size: 1.25rem; }
+        .markdown-body p { margin-bottom: 1em; line-height: 1.7; color: #334155; }
+        .markdown-body ul { list-style-type: disc; margin-left: 1.5rem; margin-bottom: 1em; color: #334155; }
+        .markdown-body ol { list-style-type: decimal; margin-left: 1.5rem; margin-bottom: 1em; color: #334155; }
+        .markdown-body li { margin-bottom: 0.5em; }
+        .markdown-body strong { color: #0f172a; font-weight: 600; }
+        .markdown-body blockquote { border-left: 4px solid #3b82f6; padding-left: 1rem; color: #475569; font-style: italic; background: #eff6ff; padding: 1rem; border-radius: 0.5rem;}
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen selection:bg-brand-200">
+
+    <header class="bg-brand-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <svg class="w-8 h-8 text-brand-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+                <h1 class="text-2xl font-bold tracking-tight">AI 면접 질문 생성기</h1>
+            </div>
+            <!-- PWA Install Button (Optional) -->
+            <button id="installAppBtn" class="hidden bg-white text-brand-900 px-3 py-1.5 rounded-lg text-sm font-semibold shadow hover:bg-brand-50 transition">
+                앱 다운로드
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left Column: Input Form -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <h2 class="text-lg font-semibold text-slate-800 mb-6 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        지원자 정보 입력
+                    </h2>
+                    
+                    <form id="generatorForm" class="space-y-5">
+                        <!-- Job Role -->
+                        <div>
+                            <label for="jobRole" class="block text-sm font-medium text-slate-700 mb-1">채용 직무</label>
+                            <select id="jobRole" required class="w-full rounded-lg border-slate-300 border px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                                <option value="" disabled selected>직무를 선택하세요</option>
+                                <option value="IB(기업금융,부동산PF,투자금융)영업">IB(기업금융,부동산PF,투자금융)영업</option>
+                                <option value="커머셜(산업재)금융영업">커머셜(산업재)금융영업</option>
+                                <option value="리테일(모기지,기타 내구재 기초자산금융구조화)금융영업">리테일(모기지,기타 내구재 기초자산금융구조화)금융영업</option>
+                                <option value="영업지원(여신실행등)">영업지원(여신실행등)</option>
+                                <option value="영업기획">영업기획</option>
+                                <option value="심사">심사</option>
+                                <option value="채권관리">채권관리</option>
+                                <option value="고객관리">고객관리</option>
+                                <option value="리스크관리">리스크관리</option>
+                                <option value="인사">인사</option>
+                                <option value="ESG">ESG</option>
+                                <option value="브랜드(마케팅)">브랜드(마케팅)</option>
+                                <option value="자금">자금</option>
+                                <option value="재무회계">재무회계</option>
+                                <option value="경영전략">경영전략</option>
+                                <option value="준법지원">준법지원</option>
+                                <option value="감사">감사</option>
+                            </select>
+                        </div>
+
+                        <!-- Rank & Experience -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="rank" class="block text-sm font-medium text-slate-700 mb-1">직급</label>
+                                <select id="rank" required class="w-full rounded-lg border-slate-300 border px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                                    <option value="" disabled selected>선택</option>
+                                    <option value="부장">부장</option>
+                                    <option value="차장">차장</option>
+                                    <option value="과장">과장</option>
+                                    <option value="대리">대리</option>
+                                    <option value="주임">주임</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="experience" class="block text-sm font-medium text-slate-700 mb-1">경력 연차 (년)</label>
+                                <input type="number" id="experience" required min="0" placeholder="예: 5" class="w-full rounded-lg border-slate-300 border px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                            </div>
+                        </div>
+
+                        <!-- Advanced Upload (File + Camera) -->
+                        <div class="space-y-3">
+                            <label class="block text-sm font-medium text-slate-700 mb-1">이력서 첨부 (문서 첨부 및 카메라 촬영)</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <!-- File Upload -->
+                                <label for="fileInput" class="flex flex-col items-center justify-center p-4 transition bg-white border-2 border-slate-300 border-dashed rounded-xl cursor-pointer hover:border-brand-500 hover:bg-slate-50">
+                                    <svg class="w-6 h-6 text-slate-500 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
+                                    <span class="text-sm font-medium text-slate-600">파일 첨부</span>
+                                    <span class="text-[11px] text-slate-400 mt-1 text-center leading-tight">PDF, JPG, PNG<br>(여러 장 선택 가능)</span>
+                                    <input type="file" id="fileInput" class="hidden" multiple accept=".pdf, image/jpeg, image/png, image/jpg">
+                                </label>
+                                
+                                <!-- Camera Capture -->
+                                <label for="cameraInput" class="flex flex-col items-center justify-center p-4 transition bg-brand-50 border-2 border-brand-200 border-dashed rounded-xl cursor-pointer hover:border-brand-500 hover:bg-brand-100">
+                                    <svg class="w-6 h-6 text-brand-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                    <span class="text-sm font-medium text-brand-700">카메라 촬영</span>
+                                    <span class="text-[11px] text-brand-500 mt-1 text-center leading-tight">스마트폰으로<br>이력서 바로 찍기</span>
+                                    <input type="file" id="cameraInput" class="hidden" accept="image/*" capture="environment">
+                                </label>
+                            </div>
+                            
+                            <!-- Uploaded Files List -->
+                            <div id="fileList" class="hidden mt-3 text-sm text-slate-600 bg-slate-50 rounded-lg p-3 border border-slate-200 shadow-sm">
+                                <div class="flex justify-between items-center mb-2 pb-2 border-b border-slate-200">
+                                    <span class="font-semibold text-slate-700 text-xs text-brand-900">대기열 (<span id="fileCount">0</span>개)</span>
+                                    <button type="button" id="clearFilesBtn" class="text-xs text-red-500 hover:text-red-700 font-medium bg-red-50 px-2 py-1 rounded">전체 삭제</button>
+                                </div>
+                                <div id="fileItems" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" id="submitBtn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-medium py-3 rounded-xl shadow-md transition-all flex justify-center items-center gap-2 mt-4">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                            맞춤형 면접 질문 생성하기
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Results -->
+            <div class="lg:col-span-7">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 h-full min-h-[500px] flex flex-col">
+                    <h2 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2 border-b border-slate-100 pb-4">
+                        <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                        생성된 면접 질문 리스트
+                    </h2>
+                    
+                    <div id="loadingState" class="hidden flex-1 flex flex-col items-center justify-center text-slate-500 py-12 border border-slate-50 bg-slate-50 rounded-xl mb-4">
+                        <svg class="animate-spin -ml-1 mr-3 h-10 w-10 text-brand-600 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <p class="font-medium text-lg text-slate-700 animate-pulse">AI가 지원자의 역량을 깊이 분석하고 있습니다...</p>
+                        <p class="text-sm text-brand-500 mt-2">수 초가 소요될 수 있습니다.</p>
+                    </div>
+
+                    <div id="emptyState" class="flex-1 flex flex-col items-center justify-center text-slate-400 py-12 border border-slate-100 bg-slate-50 rounded-xl mb-4">
+                        <svg class="w-16 h-16 text-slate-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                        <p>좌측 폼을 기입하고 생성 버튼을 눌러주세요.</p>
+                    </div>
+
+                    <div id="resultContent" class="hidden flex-1 overflow-y-auto pr-3 markdown-body">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_KEY = 'AIzaSyBkPJBREl6kPgOxg_JCeZDfjZCafRrEuMg'; 
+        const MODEL_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
+
+        // ==========================================
+        //         PWA Install Prompt Logic
+        // ==========================================
+        let deferredPrompt;
+        const installAppBtn = document.getElementById('installAppBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installAppBtn.classList.remove('hidden');
+        });
+
+        installAppBtn.addEventListener('click', async () => {
+            if (deferredPrompt !== null) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    deferredPrompt = null;
+                    installAppBtn.classList.add('hidden');
+                }
+            }
+        });
+
+        // ==========================================
+        //          File & Camera Handling 
+        // ==========================================
+        let uploadedFiles = [];
+        const fileInput = document.getElementById('fileInput');
+        const cameraInput = document.getElementById('cameraInput');
+        
+        function handleFileSelect(e) {
+            const newFiles = Array.from(e.target.files);
+            if (newFiles.length === 0) return;
+            
+            uploadedFiles = uploadedFiles.concat(newFiles);
+            updateFileListUI();
+            e.target.value = ''; // Reset input to allow re-selection
+        }
+
+        fileInput.addEventListener('change', handleFileSelect);
+        cameraInput.addEventListener('change', handleFileSelect);
+
+        document.getElementById('clearFilesBtn').addEventListener('click', () => {
+            uploadedFiles = [];
+            updateFileListUI();
+        });
+
+        function updateFileListUI() {
+            const container = document.getElementById('fileList');
+            if (uploadedFiles.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+            
+            container.classList.remove('hidden');
+            document.getElementById('fileCount').innerText = uploadedFiles.length;
+            const fileItems = document.getElementById('fileItems');
+            fileItems.innerHTML = '';
+            
+            uploadedFiles.forEach((file, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center gap-2 text-slate-700 bg-white p-2 rounded border border-slate-200 shadow-sm transition hover:border-brand-300';
+                
+                let iconPath = "M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"; // File icon
+                if (file.type.startsWith('image/')) {
+                    iconPath = "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"; // Image icon
+                }
+                // Determine if it was from camera (usually generic names like image.jpg in mobile OS)
+                const isCamera = file.name === 'image.jpg' || file.name === 'image.jpeg' || !file.name;
+                const displayName = isCamera ? `촬영된 사진 (${index+1})` : file.name;
+
+                div.innerHTML = `
+                    <svg class="w-4 h-4 text-brand-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${iconPath}"></path></svg> 
+                    <span class="truncate flex-1 text-xs font-medium" title="${file.name}">${displayName}</span>
+                    <span class="text-[10px] text-slate-400 shrink-0">${(file.size / 1024).toFixed(1)} KB</span>
+                    <button type="button" class="text-slate-300 hover:text-red-500 ml-1 p-1 hover:bg-red-50 rounded" onclick="removeFile(${index})">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                `;
+                fileItems.appendChild(div);
+            });
+        }
+
+        window.removeFile = function(index) {
+            uploadedFiles.splice(index, 1);
+            updateFileListUI();
+        }
+
+        // ==========================================
+        //             API & Submission
+        // ==========================================
+        function readFileAsInlineData(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const base64Data = reader.result.split(',')[1];
+                    resolve({
+                        inlineData: {
+                            data: base64Data,
+                            mimeType: file.type || 'image/jpeg'
+                        }
+                    });
+                };
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.getElementById('generatorForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const jobRole = document.getElementById('jobRole').value;
+            const rank = document.getElementById('rank').value;
+            const experience = document.getElementById('experience').value;
+
+            if (!jobRole || !rank || !experience) {
+                alert("기본 정보를 모두 입력해 주세요.");
+                return;
+            }
+            if (uploadedFiles.length === 0) {
+                alert("이력서 파일을 첨부하거나 카메라로 증빙 자료를 촬영해 주세요.");
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            const emptyState = document.getElementById('emptyState');
+            const loadingState = document.getElementById('loadingState');
+            const resultContent = document.getElementById('resultContent');
+
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+            submitBtn.innerHTML = `<svg class="animate-spin w-5 h-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> 분석 중...`;
+            
+            emptyState.classList.add('hidden');
+            resultContent.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+
+            try {
+                const promptText = `너는 20년 이상 채용 심사 경력을 가진 예리한 최고 면접관이야. 아래 제원과 증빙 자료(사진/이력서 문서)를 철저히 분석해라. 
+지원자가 해당 직무의 1) 실무 전문 지식 2) 업무 노하우와 문제해결력 3) 리더십, 조직 융화, 태도(Attitude)를 갖추었는지 깊이 파고드는 '열린 심층 질문' 7~10개를 작성해 줘. 질문 의도와 어떤 부분을 꼬리 질문으로 활용할 수 있는지(모범 답변 방향)도 요약해.
+
+[지원자 기본 정보]
+- 지원 직무: ${jobRole}
+- 지원 직급: ${rank}
+- 경력 연차: ${experience}년
+
+출력 형식은 마크다운 문법을 사용하여 깔끔한 리포트 형식으로 작성해.`;
+
+                const contents = [{ text: promptText }];
+                for (let i = 0; i < uploadedFiles.length; i++) {
+                    const inlineData = await readFileAsInlineData(uploadedFiles[i]);
+                    contents.push(inlineData);
+                }
+
+                const response = await fetch(MODEL_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: contents }] })
+                });
+
+                const data = await response.json();
+                if (data.error) throw new Error(data.error.message);
+
+                const markdownText = data.candidates[0].content.parts[0].text;
+                resultContent.innerHTML = marked.parse(markdownText);
+                
+                loadingState.classList.add('hidden');
+                resultContent.classList.remove('hidden');
+            } catch (error) {
+                console.error("API Error:", error);
+                alert("질문 생성 중 오류가 발생했습니다. 첨부하신 파일 용량이 너무 크거나 구별하기 어려울 수 있습니다.\n에러 내용: " + error.message);
+                loadingState.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+                submitBtn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg> 맞춤형 면접 질문 생성하기`;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "AI 면접 질문 생성기",
+  "short_name": "면접생성기",
+  "description": "이력서를 분석하여 맞춤형 면접 질문을 생성하는 AI 웹 앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e3a8a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
